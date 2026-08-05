@@ -1,790 +1,511 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace CompanyManagementDataLayer
 {
-    public class DataLayer
+    public class DataLayer : IDisposable
     {
-
-        CMDataClassesDataContext dataContext = new CMDataClassesDataContext();
-
-        public object TaskId { get; private set; }
+        private readonly CMDataClassesDataContext dataContext = new CMDataClassesDataContext();
+        private bool isDisposed;
 
         public List<Project> GetAllProjects()
         {
-            try
-            {
-                List<Project> projects = (from project in dataContext.Projects
-                                          select project).ToList();
-                return projects;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-
+            return (from project in dataContext.Projects
+                    select project).ToList();
         }
+
         public List<TechnologyMaster> GetAllTechnologies()
         {
-            try
-            {
-                List<TechnologyMaster> technologies = (from technology in dataContext.TechnologyMasters
-                                                       select technology).ToList();
-                return technologies;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+            return (from technology in dataContext.TechnologyMasters
+                    select technology).ToList();
         }
+
         public int GetEmployeeCountForProject(int projectID)
         {
-            try
-            {
-                int employeeCount = (from empProject in dataContext.EmployeeProjects
-                                     where empProject.ProjectId == projectID
-                                     select empProject).Count();
-
-                return employeeCount;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+            return (from empProject in dataContext.EmployeeProjects
+                    where empProject.ProjectId == projectID
+                    select empProject).Count();
         }
 
         public List<Employee> GetAllEmployeesForProjects(int projectID)
         {
-            try
-            {
-                List<Employee> employees = (from empProject in dataContext.EmployeeProjects
-                                            where empProject.ProjectId == projectID
-                                            select empProject.Employee).ToList();
-                return employees;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+            return (from empProject in dataContext.EmployeeProjects
+                    where empProject.ProjectId == projectID
+                    select empProject.Employee).ToList();
         }
+
         public List<Project> GetAllDelayedProjects(int delayedStatus)
         {
-            try
-            {
-                List<Project> delayedProjects = (from project in dataContext.Projects
-                                                 where project.StatusId == delayedStatus
-                                                 select project).ToList();
-                return delayedProjects;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+            return (from project in dataContext.Projects
+                    where project.StatusId == delayedStatus
+                    select project).ToList();
         }
+
         public List<Project> GetAllProjectsForEmployees(int employeeID)
         {
-            try
-            {
-                List<Project> projects = (from empProject in dataContext.EmployeeProjects
-                                          where empProject.EmployeeId == employeeID
-                                          select empProject.Project).ToList();
-                return projects;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+            return (from empProject in dataContext.EmployeeProjects
+                    where empProject.EmployeeId == employeeID
+                    select empProject.Project).ToList();
         }
 
         public List<Task> GetAllTasksForEmployee(int employeeID)
         {
-            try
-            {
-                List<Task> tasks = (from empTask in dataContext.EmployeeTasks
-                                    where empTask.EmployeeId == employeeID
-                                    select empTask.Task).ToList();
-                return tasks;
-
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-
+            return (from empTask in dataContext.EmployeeTasks
+                    where empTask.EmployeeId == employeeID
+                    select empTask.Task).ToList();
         }
+
         public List<Task> GetAllTechnologyTasksForEmployee(int technologyID, int employeeID)
         {
-            try
-            {
-                List<int> taskIds = (from empTask in dataContext.EmployeeTasks
-                                     where empTask.EmployeeId == employeeID
-                                     select empTask.TaskId).ToList();
-
-                List<Task> tasks = (from taskTechnology in dataContext.TaskTechnologies
-                                    where taskIds.Contains(taskTechnology.TaskId) && taskTechnology.TechnologyId == technologyID
-                                    select taskTechnology.Task).ToList();
-                return tasks;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-
+            return (from taskTechnology in dataContext.TaskTechnologies
+                    where taskTechnology.TechnologyId == technologyID
+                          && dataContext.EmployeeTasks.Any(empTask => empTask.EmployeeId == employeeID
+                                                                      && empTask.TaskId == taskTechnology.TaskId)
+                    select taskTechnology.Task).ToList();
         }
+
         public List<Project> GetAllTechnologyProjects(int technologyID)
         {
-            try
-            {
-                List<Project> projects = (from projectTechnology in dataContext.ProjectTechnologies
-                                          where projectTechnology.TechnologyId == technologyID
-                                          select projectTechnology.Project).ToList();
-                return projects;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-
+            return (from projectTechnology in dataContext.ProjectTechnologies
+                    where projectTechnology.TechnologyId == technologyID
+                    select projectTechnology.Project).ToList();
         }
+
         public List<Task> GetAllTasksForProject(int projectID, int status)
         {
-            try
-            {
-                List<Task> tasks = (from projectTask in dataContext.ProjectTasks
-                                    where projectTask.ProjectId == projectID && projectTask.Task.StatusId == status
-                                    select projectTask.Task).ToList();
-                return tasks;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-
+            return (from projectTask in dataContext.ProjectTasks
+                    where projectTask.ProjectId == projectID && projectTask.Task.StatusId == status
+                    select projectTask.Task).ToList();
         }
+
         public List<TechnologyMaster> GetAllTechnologiesForEmployee(int employeeID)
         {
-            try
-            {
-                List<int> taskIds = (from empTask in dataContext.EmployeeTasks
-                                        where empTask.EmployeeId == employeeID
-                                        select empTask.TaskId).ToList();
-                List<TechnologyMaster> technologies = (from taskTechnology in dataContext.TaskTechnologies
-                                                       where taskIds.Contains(taskTechnology.TaskId)
-                                                       select taskTechnology.TechnologyMaster).ToList();
-                return technologies;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-
+            return (from taskTechnology in dataContext.TaskTechnologies
+                    where dataContext.EmployeeTasks.Any(empTask => empTask.EmployeeId == employeeID
+                                                                   && empTask.TaskId == taskTechnology.TaskId)
+                    select taskTechnology.TechnologyMaster).ToList();
         }
+
         public int GetProjectCountForEmployee(int employeeID)
         {
-            try
-            {
-                int projectCount = (from empProject in dataContext.EmployeeProjects
-                                    where empProject.EmployeeId == employeeID
-                                    select empProject).Count();
-
-                return projectCount;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-
+            return (from empProject in dataContext.EmployeeProjects
+                    where empProject.EmployeeId == employeeID
+                    select empProject).Count();
         }
 
         public List<Project> GetAllProjectsOfEmployee(int employeeID, int status, int designationID)
         {
-            try
-            {
-                List<Project> projects = (from empProject in dataContext.EmployeeProjects
-                                          where empProject.EmployeeId == employeeID && empProject.Employee.DesignationId == designationID && empProject.Project.StatusId == status
-                                          select empProject.Project).ToList();
-
-                return projects;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-
+            return (from empProject in dataContext.EmployeeProjects
+                    where empProject.EmployeeId == employeeID
+                          && empProject.Employee.DesignationId == designationID
+                          && empProject.Project.StatusId == status
+                    select empProject.Project).ToList();
         }
+
         public List<Task> GetAllDelayedTasksForEmployee(int employeeID, int delayedStatus)
         {
-            try
-            {
-                List<Task> tasks = (from empTask in dataContext.EmployeeTasks
-                                    where empTask.EmployeeId == employeeID && empTask.Task.StatusId == delayedStatus
-                                    select empTask.Task).ToList();
-
-                return tasks;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-
+            return (from empTask in dataContext.EmployeeTasks
+                    where empTask.EmployeeId == employeeID && empTask.Task.StatusId == delayedStatus
+                    select empTask.Task).ToList();
         }
+
         public void AddProject(Project project)
         {
-            try
+            if (project == null)
             {
-                string checkCompulsoryFields = DataLayerHelper.CheckCompulsoryProjectColumn(project);
-                if (checkCompulsoryFields != CMResources.AllFieldsPresent)
-                {
-                    throw new Exception(checkCompulsoryFields);
-                }
-
-                dataContext.Projects.InsertOnSubmit(project);
-                dataContext.SubmitChanges();
-            }
-            catch (Exception ex)
-            {
-                throw ex;
+                throw new ArgumentNullException("project");
             }
 
+            EnsureAllFieldsPresent(DataLayerHelper.CheckCompulsoryProjectColumn(project));
+
+            dataContext.Projects.InsertOnSubmit(project);
+            dataContext.SubmitChanges();
         }
-
-
 
         public void AddTechnology(TechnologyMaster technology)
         {
-            try
+            if (technology == null)
             {
-                string checkCompulsoryFields = DataLayerHelper.CheckCompulsoryTechnologyColumn(technology);
-                if (checkCompulsoryFields != CMResources.AllFieldsPresent)
-                {
-                    throw new Exception(checkCompulsoryFields);
-                }
-
-                dataContext.TechnologyMasters.InsertOnSubmit(technology);
-                dataContext.SubmitChanges();
-            }
-            catch (Exception ex)
-            {
-                throw ex;
+                throw new ArgumentNullException("technology");
             }
 
+            EnsureAllFieldsPresent(DataLayerHelper.CheckCompulsoryTechnologyColumn(technology));
+
+            dataContext.TechnologyMasters.InsertOnSubmit(technology);
+            dataContext.SubmitChanges();
         }
 
         public void AddEmployee(Employee employee)
         {
-            try
+            if (employee == null)
             {
-                string checkCompulsoryFields = DataLayerHelper.CheckCompulsoryEmployeeColumn(employee);
-                if (checkCompulsoryFields != CMResources.AllFieldsPresent)
-                {
-                    throw new Exception(checkCompulsoryFields);
-                }
-
-                dataContext.Employees.InsertOnSubmit(employee);
-                dataContext.SubmitChanges();
-            }
-            catch (Exception ex)
-            {
-                throw ex;
+                throw new ArgumentNullException("employee");
             }
 
+            EnsureAllFieldsPresent(DataLayerHelper.CheckCompulsoryEmployeeColumn(employee));
+
+            dataContext.Employees.InsertOnSubmit(employee);
+            dataContext.SubmitChanges();
         }
 
         public void AssignEmployeeToProject(int employeeID, int projectID)
         {
-            try
+            EnsureAllFieldsPresent(DataLayerHelper.CheckCompulsoryEmployeeProjectColumn(employeeID, projectID));
+
+            if (!IsEmployeeExist(employeeID))
             {
-                string checkCompulsoryFields = DataLayerHelper.CheckCompulsoryEmployeeProjectColumn(employeeID, projectID);
-                if (checkCompulsoryFields != CMResources.AllFieldsPresent)
-                {
-                    throw new Exception(checkCompulsoryFields);
-                }
-
-                bool isEmployeeExist = IsEmployeeExist(employeeID);
-                if (!isEmployeeExist)
-                {
-                    throw new Exception(CMResources.EmployeeIDNotExist);
-                }
-                bool isProjectExist = IsProjectExist(projectID);
-                if (!isProjectExist)
-                {
-                    throw new Exception(CMResources.ProjectIDNotExist);
-                }
-                bool isEmployeeProjectExist = IsEmployeeProjectExist(projectID, employeeID);
-
-                if (isEmployeeProjectExist)
-                {
-                    throw new Exception(CMResources.EmployeeAlreadyExistProject);
-                }
-
-                EmployeeProject employeeProject = new EmployeeProject();
-                employeeProject.EmployeeId = employeeID;
-                employeeProject.ProjectId = projectID;
-                dataContext.EmployeeProjects.InsertOnSubmit(employeeProject);
-                dataContext.SubmitChanges();
+                throw new DataValidationException(CMResources.EmployeeIDNotExist);
             }
-            catch (Exception ex)
+
+            if (!IsProjectExist(projectID))
             {
-                throw ex;
+                throw new DataValidationException(CMResources.ProjectIDNotExist);
             }
+
+            if (IsEmployeeProjectExist(projectID, employeeID))
+            {
+                throw new DataValidationException(CMResources.EmployeeAlreadyExistProject);
+            }
+
+            EmployeeProject employeeProject = new EmployeeProject
+            {
+                EmployeeId = employeeID,
+                ProjectId = projectID
+            };
+
+            dataContext.EmployeeProjects.InsertOnSubmit(employeeProject);
+            dataContext.SubmitChanges();
         }
+
         public void CreateTaskInProject(Task task, int projectID)
         {
-            try
+            if (task == null)
             {
-                string checkCompulsoryFields = DataLayerHelper.CheckCompulsoryProjectTaskColumn(task);
-                if (checkCompulsoryFields != CMResources.AllFieldsPresent)
-                {
-                    throw new Exception(checkCompulsoryFields);
-                }
-                bool isProjectExist = IsProjectExist(projectID);
-                if (!isProjectExist)
-                {
-                    throw new Exception(CMResources.ProjectIDNotExist);
-                }
-                dataContext.Tasks.InsertOnSubmit(task);
-                dataContext.SubmitChanges();
+                throw new ArgumentNullException("task");
+            }
 
-                ProjectTask projectTask = new ProjectTask();
-                projectTask.TaskId = task.TaskId;
-                projectTask.ProjectId = projectID;
-                dataContext.ProjectTasks.InsertOnSubmit(projectTask);
-                dataContext.SubmitChanges();
-            }
-            catch (Exception ex)
+            EnsureAllFieldsPresent(DataLayerHelper.CheckCompulsoryProjectTaskColumn(task));
+
+            if (!IsProjectExist(projectID))
             {
-                throw ex;
+                throw new DataValidationException(CMResources.ProjectIDNotExist);
             }
+
+            dataContext.Tasks.InsertOnSubmit(task);
+            dataContext.SubmitChanges();
+
+            ProjectTask projectTask = new ProjectTask
+            {
+                TaskId = task.TaskId,
+                ProjectId = projectID
+            };
+
+            dataContext.ProjectTasks.InsertOnSubmit(projectTask);
+            dataContext.SubmitChanges();
         }
+
         public void AssignTechnologyToTask(int technologyID, int taskID)
         {
-            try
+            EnsureAllFieldsPresent(DataLayerHelper.CheckCompulsoryTechnologyTaskColumn(technologyID, taskID));
+
+            if (!IsTechnologyExist(technologyID))
             {
-                string checkCompulsoryFields = DataLayerHelper.CheckCompulsoryTechnologyTaskColumn(technologyID, taskID);
-                if (checkCompulsoryFields != CMResources.AllFieldsPresent)
-                {
-                    throw new Exception(checkCompulsoryFields);
-                }
-
-                bool isTechnologyExist = IsTechnologyExist(technologyID);
-                if (!isTechnologyExist)
-                {
-                    throw new Exception(CMResources.TechnologyIDNotExist);
-                }
-                bool isTaskExist = IsTaskExist(taskID);
-                if (!isTaskExist)
-                {
-                    throw new Exception(CMResources.TaskIDNotExist);
-                }
-                bool isTechnologyTaskExist = IsTechnologyTaskExist(technologyID, taskID);
-
-                if (isTechnologyTaskExist)
-                {
-                    throw new Exception(CMResources.TechnologyAlreadyExistTask);
-                }
-
-                TaskTechnology taskTechnology = new TaskTechnology();
-                taskTechnology.TaskId = taskID;
-                taskTechnology.TechnologyId = technologyID;
-                dataContext.TaskTechnologies.InsertOnSubmit(taskTechnology);
-                dataContext.SubmitChanges();
+                throw new DataValidationException(CMResources.TechnologyIDNotExist);
             }
-            catch (Exception ex)
+
+            if (!IsTaskExist(taskID))
             {
-                throw ex;
+                throw new DataValidationException(CMResources.TaskIDNotExist);
             }
+
+            if (IsTechnologyTaskExist(technologyID, taskID))
+            {
+                throw new DataValidationException(CMResources.TechnologyAlreadyExistTask);
+            }
+
+            TaskTechnology taskTechnology = new TaskTechnology
+            {
+                TaskId = taskID,
+                TechnologyId = technologyID
+            };
+
+            dataContext.TaskTechnologies.InsertOnSubmit(taskTechnology);
+            dataContext.SubmitChanges();
         }
 
         public void UpdateTechnologiesForTask(List<int> technologyIDs, int taskID)
         {
-            try
+            if (technologyIDs == null)
             {
-                string checkCompulsoryFields = DataLayerHelper.CheckCompulsoryTechnologyTaskUpdateColumn(technologyIDs, taskID);
-                if (checkCompulsoryFields != CMResources.AllFieldsPresent)
-                {
-                    throw new Exception(checkCompulsoryFields);
-                }
-
-                bool isTaskExist = IsTaskExist(taskID);
-                if (!isTaskExist)
-                {
-                    throw new Exception(CMResources.TaskIDNotExist);
-                }
-
-                List<TaskTechnology> taskTechnologies = (from taskTechnology in dataContext.TaskTechnologies
-                                                         where taskTechnology.TaskId == taskID
-                                                         select taskTechnology).ToList();
-
-                dataContext.TaskTechnologies.DeleteAllOnSubmit(taskTechnologies);
-                dataContext.SubmitChanges();
-
-
-                foreach (int technologyID in technologyIDs)
-                {
-                    bool isTechnologyExist = IsTechnologyExist(technologyID);
-                    if (!isTechnologyExist)
-                    {
-                        throw new Exception(CMResources.TechnologyIDNotExist);
-                    }
-                }
-
-                foreach (int technologyID in technologyIDs)
-                {
-                    TaskTechnology taskTechnology = new TaskTechnology();
-                    taskTechnology.TaskId = taskID;
-                    taskTechnology.TechnologyId = technologyID;
-                    dataContext.TaskTechnologies.InsertOnSubmit(taskTechnology);
-                    dataContext.SubmitChanges();
-                }
-            }
-            catch (Exception ex)
-            {
-                throw ex;
+                throw new ArgumentNullException("technologyIDs");
             }
 
+            EnsureAllFieldsPresent(DataLayerHelper.CheckCompulsoryTechnologyTaskUpdateColumn(technologyIDs, taskID));
+
+            if (!IsTaskExist(taskID))
+            {
+                throw new DataValidationException(CMResources.TaskIDNotExist);
+            }
+
+            foreach (int technologyID in technologyIDs)
+            {
+                if (!IsTechnologyExist(technologyID))
+                {
+                    throw new DataValidationException(CMResources.TechnologyIDNotExist);
+                }
+            }
+
+            List<TaskTechnology> existingTaskTechnologies = (from taskTechnology in dataContext.TaskTechnologies
+                                                             where taskTechnology.TaskId == taskID
+                                                             select taskTechnology).ToList();
+
+            dataContext.TaskTechnologies.DeleteAllOnSubmit(existingTaskTechnologies);
+
+            foreach (int technologyID in technologyIDs.Distinct())
+            {
+                dataContext.TaskTechnologies.InsertOnSubmit(new TaskTechnology
+                {
+                    TaskId = taskID,
+                    TechnologyId = technologyID
+                });
+            }
+
+            dataContext.SubmitChanges();
         }
 
         public void DeleteEmployeeFromSystem(int employeeID)
         {
-            try
-            {
-                List<EmployeeProject> employeeProjects = (from employeeProject in dataContext.EmployeeProjects
-                                                          where employeeProject.EmployeeId == employeeID
-                                                          select employeeProject).ToList();
-                if (employeeProjects.Count > 0)
-                {
-                    dataContext.EmployeeProjects.DeleteAllOnSubmit(employeeProjects);
-                    dataContext.SubmitChanges();
-                }
-                List<EmployeeTask> employeeTasks = (from employeeTask in dataContext.EmployeeTasks
-                                                    where employeeTask.EmployeeId == employeeID
-                                                    select employeeTask).ToList();
-                if (employeeTasks.Count > 0)
-                {
-                    dataContext.EmployeeTasks.DeleteAllOnSubmit(employeeTasks);
-                    dataContext.SubmitChanges();
-                }
+            List<EmployeeProject> employeeProjects = (from employeeProject in dataContext.EmployeeProjects
+                                                      where employeeProject.EmployeeId == employeeID
+                                                      select employeeProject).ToList();
+            dataContext.EmployeeProjects.DeleteAllOnSubmit(employeeProjects);
 
-                Employee employee = (from employer in dataContext.Employees
-                                     where employer.EmployeeId == employeeID
-                                     select employer).FirstOrDefault();
-                if (employee != null)
-                {
-                    dataContext.Employees.DeleteOnSubmit(employee);
-                    dataContext.SubmitChanges();
-                }
-            }
-            catch (Exception ex)
+            List<EmployeeTask> employeeTasks = (from employeeTask in dataContext.EmployeeTasks
+                                                where employeeTask.EmployeeId == employeeID
+                                                select employeeTask).ToList();
+            dataContext.EmployeeTasks.DeleteAllOnSubmit(employeeTasks);
+
+            Employee employee = (from employer in dataContext.Employees
+                                 where employer.EmployeeId == employeeID
+                                 select employer).FirstOrDefault();
+            if (employee != null)
             {
-                throw ex;
+                dataContext.Employees.DeleteOnSubmit(employee);
             }
+
+            dataContext.SubmitChanges();
         }
+
         public void DeleteTechnology(int technologyID)
         {
-            try
-            {
-                List<ProjectTechnology> projectTechnologies = (from projectTech in dataContext.ProjectTechnologies
-                                                               where projectTech.TechnologyId == technologyID
-                                                               select projectTech).ToList();
-                if (projectTechnologies.Count > 0)
-                {
-                    dataContext.ProjectTechnologies.DeleteAllOnSubmit(projectTechnologies);
-                    dataContext.SubmitChanges();
-                }
-                List<TaskTechnology> taskTechnology = (from taskTech in dataContext.TaskTechnologies
-                                                       where taskTech.TechnologyId == technologyID
-                                                       select taskTech).ToList();
-                if (taskTechnology.Count > 0)
-                {
-                    dataContext.TaskTechnologies.DeleteAllOnSubmit(taskTechnology);
-                    dataContext.SubmitChanges();
-                }
+            List<ProjectTechnology> projectTechnologies = (from projectTech in dataContext.ProjectTechnologies
+                                                           where projectTech.TechnologyId == technologyID
+                                                           select projectTech).ToList();
+            dataContext.ProjectTechnologies.DeleteAllOnSubmit(projectTechnologies);
 
-                TechnologyMaster technology = (from tech in dataContext.TechnologyMasters
-                                               where tech.TechnologyId == technologyID
-                                               select tech).FirstOrDefault();
-                if (technology != null)
-                {
-                    dataContext.TechnologyMasters.DeleteOnSubmit(technology);
-                    dataContext.SubmitChanges();
-                }
-            }
-            catch (Exception ex)
+            List<TaskTechnology> taskTechnologies = (from taskTech in dataContext.TaskTechnologies
+                                                     where taskTech.TechnologyId == technologyID
+                                                     select taskTech).ToList();
+            dataContext.TaskTechnologies.DeleteAllOnSubmit(taskTechnologies);
+
+            TechnologyMaster technology = (from tech in dataContext.TechnologyMasters
+                                           where tech.TechnologyId == technologyID
+                                           select tech).FirstOrDefault();
+            if (technology != null)
             {
-                throw ex;
+                dataContext.TechnologyMasters.DeleteOnSubmit(technology);
             }
+
+            dataContext.SubmitChanges();
         }
+
         public void DeleteTask(int taskID)
         {
-            try
-            {
-                List<EmployeeTask> employeeTasks = (from employeeTask in dataContext.EmployeeTasks
-                                                    where employeeTask.TaskId == taskID
-                                                    select employeeTask).ToList();
-                if (employeeTasks.Count > 0)
-                {
-                    dataContext.EmployeeTasks.DeleteAllOnSubmit(employeeTasks);
-                    dataContext.SubmitChanges();
-                }
-                List<ProjectTask> projectTasks = (from projectTask in dataContext.ProjectTasks
-                                                  where projectTask.TaskId == taskID
-                                                  select projectTask).ToList();
-                if (projectTasks.Count > 0)
-                {
-                    dataContext.ProjectTasks.DeleteAllOnSubmit(projectTasks);
-                    dataContext.SubmitChanges();
-                }
-                List<TaskTechnology> taskTechnologies = (from taskTechnology in dataContext.TaskTechnologies
-                                                         where taskTechnology.TaskId == taskID
-                                                         select taskTechnology).ToList();
-                if (taskTechnologies.Count > 0)
-                {
-                    dataContext.TaskTechnologies.DeleteAllOnSubmit(taskTechnologies);
-                    dataContext.SubmitChanges();
-                }
+            List<EmployeeTask> employeeTasks = (from employeeTask in dataContext.EmployeeTasks
+                                                where employeeTask.TaskId == taskID
+                                                select employeeTask).ToList();
+            dataContext.EmployeeTasks.DeleteAllOnSubmit(employeeTasks);
 
-                Task task = (from tsk in dataContext.Tasks
-                             where tsk.TaskId == taskID
-                             select tsk).FirstOrDefault();
-                if (task != null)
-                {
-                    dataContext.Tasks.DeleteOnSubmit(task);
-                    dataContext.SubmitChanges();
-                }
-            }
-            catch (Exception ex)
+            List<ProjectTask> projectTasks = (from projectTask in dataContext.ProjectTasks
+                                              where projectTask.TaskId == taskID
+                                              select projectTask).ToList();
+            dataContext.ProjectTasks.DeleteAllOnSubmit(projectTasks);
+
+            List<TaskTechnology> taskTechnologies = (from taskTechnology in dataContext.TaskTechnologies
+                                                     where taskTechnology.TaskId == taskID
+                                                     select taskTechnology).ToList();
+            dataContext.TaskTechnologies.DeleteAllOnSubmit(taskTechnologies);
+
+            Task task = (from tsk in dataContext.Tasks
+                         where tsk.TaskId == taskID
+                         select tsk).FirstOrDefault();
+            if (task != null)
             {
-                throw ex;
+                dataContext.Tasks.DeleteOnSubmit(task);
             }
+
+            dataContext.SubmitChanges();
         }
+
         public void DeleteProject(int projectID)
         {
-            try
-            {
-                List<EmployeeProject> employeeProjects = (from employeeProject in dataContext.EmployeeProjects
-                                                          where employeeProject.ProjectId == projectID
-                                                          select employeeProject).ToList();
-                if (employeeProjects.Count > 0)
-                {
-                    dataContext.EmployeeProjects.DeleteAllOnSubmit(employeeProjects);
-                    dataContext.SubmitChanges();
-                }
-                List<ProjectTask> projectTasks = (from projectTask in dataContext.ProjectTasks
-                                                  where projectTask.ProjectId == projectID
-                                                  select projectTask).ToList();
-                if (projectTasks.Count > 0)
-                {
-                    dataContext.ProjectTasks.DeleteAllOnSubmit(projectTasks);
-                    dataContext.SubmitChanges();
-                }
-                List<ProjectTechnology> projectTechnologies = (from projectTechnology in dataContext.ProjectTechnologies
-                                                               where projectTechnology.ProjectId == projectID
-                                                               select projectTechnology).ToList();
-                if (projectTechnologies.Count > 0)
-                {
-                    dataContext.ProjectTechnologies.DeleteAllOnSubmit(projectTechnologies);
-                    dataContext.SubmitChanges();
-                }
+            List<EmployeeProject> employeeProjects = (from employeeProject in dataContext.EmployeeProjects
+                                                      where employeeProject.ProjectId == projectID
+                                                      select employeeProject).ToList();
+            dataContext.EmployeeProjects.DeleteAllOnSubmit(employeeProjects);
 
-                Project project = (from pro in dataContext.Projects
-                                   where pro.ProjectId == projectID
-                                   select pro).FirstOrDefault();
-                if (project != null)
-                {
-                    dataContext.Projects.DeleteOnSubmit(project);
-                    dataContext.SubmitChanges();
-                }
-            }
-            catch (Exception ex)
+            List<ProjectTask> projectTasks = (from projectTask in dataContext.ProjectTasks
+                                              where projectTask.ProjectId == projectID
+                                              select projectTask).ToList();
+            dataContext.ProjectTasks.DeleteAllOnSubmit(projectTasks);
+
+            List<ProjectTechnology> projectTechnologies = (from projectTechnology in dataContext.ProjectTechnologies
+                                                           where projectTechnology.ProjectId == projectID
+                                                           select projectTechnology).ToList();
+            dataContext.ProjectTechnologies.DeleteAllOnSubmit(projectTechnologies);
+
+            Project project = (from pro in dataContext.Projects
+                               where pro.ProjectId == projectID
+                               select pro).FirstOrDefault();
+            if (project != null)
             {
-                throw ex;
+                dataContext.Projects.DeleteOnSubmit(project);
             }
+
+            dataContext.SubmitChanges();
         }
+
         public int GetProjectCountForTechnology(int technologyID)
         {
-            try
-            {
-                int projectCount = (from proTech in dataContext.ProjectTechnologies
-                                    where proTech.TechnologyId == technologyID
-                                    select proTech).Count();
-                return projectCount;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+            return (from proTech in dataContext.ProjectTechnologies
+                    where proTech.TechnologyId == technologyID
+                    select proTech).Count();
         }
+
         public int GetTaskStatus(int taskID)
         {
-            try
-            {
-                int taskStatus = (from task in dataContext.Tasks
-                                  where task.TaskId == taskID 
-                                  select task.StatusId).FirstOrDefault();
-                return taskStatus;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+            return (from task in dataContext.Tasks
+                    where task.TaskId == taskID
+                    select task.StatusId).FirstOrDefault();
         }
+
         public bool IsTechnologyExistInTasksProject(int technologyID, int taskID)
         {
-            try
+            List<int> projectIds = (from proTask in dataContext.ProjectTasks
+                                    where proTask.TaskId == taskID
+                                    select proTask.ProjectId).ToList();
+
+            if (projectIds.Count == 0)
             {
-                List<int> projectIds = (from proTask in dataContext.ProjectTasks
-                                  where proTask.TaskId == taskID
-                                  select proTask.ProjectId).ToList();
-                foreach(int projectId in projectIds)
+                return false;
+            }
+
+            foreach (int projectId in projectIds)
+            {
+                bool isTechnologyExist = (from proTechnology in dataContext.ProjectTechnologies
+                                          where proTechnology.TechnologyId == technologyID
+                                                && proTechnology.ProjectId == projectId
+                                          select proTechnology).Any();
+                if (!isTechnologyExist)
                 {
-                    bool isTechnologyExist = (from proTechnology in dataContext.ProjectTechnologies
-                                             where proTechnology.TechnologyId == technologyID && proTechnology.ProjectId== projectId
-                                             select proTechnology).Any();
-                    if (!isTechnologyExist)
-                    {
-                        return false;
-                    }
+                    return false;
                 }
-                return true;
-                
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+
+            return true;
         }
+
         public int GetTechnologyCountForTask(int taskID)
         {
-            try
-            {
-                int taskTechnologyCount = (from taskTechnology in dataContext.TaskTechnologies
-                                               where taskTechnology.TaskId == taskID
-                                               select taskTechnology).Count();
-                return taskTechnologyCount;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+            return (from taskTechnology in dataContext.TaskTechnologies
+                    where taskTechnology.TaskId == taskID
+                    select taskTechnology).Count();
         }
+
         public int GetDesignationIDForEmployee(int employeeID)
         {
-            try
-            {
-                int designationID = (from employee in dataContext.Employees
-                                     where employee.EmployeeId == employeeID
-                                     select employee.DesignationId).FirstOrDefault();
-                return designationID;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+            return (from employee in dataContext.Employees
+                    where employee.EmployeeId == employeeID
+                    select employee.DesignationId).FirstOrDefault();
         }
-               
+
         public int GetProjectStatus(int projectID)
         {
-            try
+            return (from project in dataContext.Projects
+                    where project.ProjectId == projectID
+                    select project.StatusId).FirstOrDefault();
+        }
+
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (isDisposed)
             {
-                int projectStatus = (from project in dataContext.Projects
-                                     where project.ProjectId == projectID
-                                     select project.StatusId).FirstOrDefault();
-                return projectStatus;
+                return;
             }
-            catch (Exception ex)
+
+            if (disposing)
             {
-                throw ex;
+                dataContext.Dispose();
+            }
+
+            isDisposed = true;
+        }
+
+        private static void EnsureAllFieldsPresent(string validationResult)
+        {
+            if (validationResult != CMResources.AllFieldsPresent)
+            {
+                throw new DataValidationException(validationResult);
             }
         }
 
         private bool IsEmployeeExist(int employeeId)
         {
-            try
-            {
-                bool isExist = (from employee in dataContext.Employees
-                                where employee.EmployeeId == employeeId
-                                select employee).Any();
-                return isExist;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+            return (from employee in dataContext.Employees
+                    where employee.EmployeeId == employeeId
+                    select employee).Any();
         }
+
         private bool IsProjectExist(int projectID)
         {
-            try
-            {
-                bool isExist = (from project in dataContext.Projects
-                                where project.ProjectId == projectID
-                                select project).Any();
-                return isExist;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+            return (from project in dataContext.Projects
+                    where project.ProjectId == projectID
+                    select project).Any();
         }
+
         private bool IsTechnologyExist(int technologyID)
         {
-            try
-            {
-                bool isExist = (from technology in dataContext.TechnologyMasters
-                                where technology.TechnologyId == technologyID
-                                select technology).Any();
-                return isExist;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+            return (from technology in dataContext.TechnologyMasters
+                    where technology.TechnologyId == technologyID
+                    select technology).Any();
         }
+
         private bool IsTaskExist(int taskID)
         {
-            try
-            {
-                bool isExist = (from task in dataContext.Tasks
-                                where task.TaskId == taskID
-                                select task).Any();
-                return isExist;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+            return (from task in dataContext.Tasks
+                    where task.TaskId == taskID
+                    select task).Any();
         }
 
         private bool IsEmployeeProjectExist(int projectID, int employeeID)
         {
-            try
-            {
-                bool isExist = (from empProject in dataContext.EmployeeProjects
-                                where empProject.ProjectId == projectID && empProject.EmployeeId == employeeID
-                                select empProject).Any();
-                return isExist;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-        }
-        private bool IsTechnologyTaskExist(int technologyID, int taskID)
-        {
-            try
-            {
-                bool isExist = (from taskTechnology in dataContext.TaskTechnologies
-                                where taskTechnology.TechnologyId == technologyID && taskTechnology.TaskId == taskID
-                                select taskTechnology).Any();
-                return isExist;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+            return (from empProject in dataContext.EmployeeProjects
+                    where empProject.ProjectId == projectID && empProject.EmployeeId == employeeID
+                    select empProject).Any();
         }
 
+        private bool IsTechnologyTaskExist(int technologyID, int taskID)
+        {
+            return (from taskTechnology in dataContext.TaskTechnologies
+                    where taskTechnology.TechnologyId == technologyID && taskTechnology.TaskId == taskID
+                    select taskTechnology).Any();
+        }
     }
 }

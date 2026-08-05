@@ -7,8 +7,8 @@
     <ProjectGuid>{8D68D634-955E-4B06-A5A4-E80CA10A777A}</ProjectGuid>
     <OutputType>Exe</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>ConsoleApplication1</RootNamespace>
-    <AssemblyName>ConsoleApplication1</AssemblyName>
+    <RootNamespace>CMConsole</RootNamespace>
+    <AssemblyName>CMConsole</AssemblyName>
     <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
@@ -50,7 +50,7 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\ClassLibrary1\CompanyManagementBusinessLayer.csproj">
+    <ProjectReference Include="..\CompanyManagementBusinessLayer\CompanyManagementBusinessLayer.csproj">
       <Project>{174988ac-68fb-4a84-a2bd-cf726363a110}</Project>
       <Name>CompanyManagementBusinessLayer</Name>
     </ProjectReference>
