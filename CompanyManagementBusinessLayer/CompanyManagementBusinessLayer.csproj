@@ -42,6 +42,7 @@
   <ItemGroup>
     <Compile Include="BusinessLayer.cs" />
     <Compile Include="BusinessLayerHelper.cs" />
+    <Compile Include="BusinessRuleException.cs" />
     <Compile Include="CMBusinessResources.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>

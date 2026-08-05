@@ -7,7 +7,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CompanyManagementDataLayer"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CMConsole", "CMConsole\CMConsole.csproj", "{8D68D634-955E-4B06-A5A4-E80CA10A777A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CompanyManagementBusinessLayer", "ClassLibrary1\CompanyManagementBusinessLayer.csproj", "{174988AC-68FB-4A84-A2BD-CF726363A110}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CompanyManagementBusinessLayer", "CompanyManagementBusinessLayer\CompanyManagementBusinessLayer.csproj", "{174988AC-68FB-4A84-A2BD-CF726363A110}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

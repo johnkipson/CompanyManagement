@@ -2,433 +2,375 @@
 using CompanyManagementBusinessLayer.Entities;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace CMConsole
 {
-    class Program
+    internal class Program
     {
+        private readonly BusinessLayer businessLayer;
 
-       BusinessLayer businessLayer = new BusinessLayer();
-        static void Main(string[] args)
+        private Program(BusinessLayer businessLayer)
         {
-            
-            Program program = new Program();
-            program.GetAllProjects();
-            //program.GetAllTechnologies();
-            //program.GetEmployeeCountForProject();
-            //program.GetAllEmployeesForProject();
-            //program.GetAllTasksForEmployee();
-            //program.GetAllTechnologyTasksForEmployee();
-            //program.GetAllTechnologyProjects();
-            //program.GetAllActiveTasksForProject();
-            //program.GetAllTechnologiesForEmployee();
-            //program.GetProjectCountForEmployee();
-            //program.GetAllActiveProjectsManagedByEmployee();
-            //program.GetAllDelayedTasksForEmployee();
-            //program.AddProject();
-            //program.AddTechnology();
-            //program.AddEmployee();
-            //program.AssignEmployeeToProject();
-            //program.CreateTaskInProject();
-            //program.AssignTechnologyToTask();
-            //program.UpdateTechnologiesForTask();
-            //program.DeleteEmployeeFromSystem();
-            //program.DeleteTechnology();
-            //program.DeleteTask();
-            //program.DeleteProject();
-
-
-            Console.Read();
+            this.businessLayer = businessLayer;
         }
 
-
-
-        public void GetAllProjects()
+        private static void Main()
         {
-            try
+            using (BusinessLayer businessLayer = new BusinessLayer())
             {
-             
-                List<BOProject> projects  = businessLayer.GetAllProjects();
+                new Program(businessLayer).Run();
+            }
+        }
 
-                foreach (BOProject project in projects)
+        private void Run()
+        {
+            List<MenuOption> menu = BuildMenu();
+
+            while (true)
+            {
+                Console.WriteLine();
+                Console.WriteLine("Company Management");
+                for (int index = 0; index < menu.Count; index++)
                 {
-                    Console.WriteLine("Project Name is : " + project.ProjectName);
+                    Console.WriteLine("{0,2}. {1}", index + 1, menu[index].Title);
+                }
+                Console.WriteLine(" 0. Exit");
+                Console.Write("Choose an option: ");
+
+                string input = Console.ReadLine();
+                int choice;
+                if (!int.TryParse(input, NumberStyles.Integer, CultureInfo.CurrentCulture, out choice)
+                    || choice < 0
+                    || choice > menu.Count)
+                {
+                    Console.WriteLine("Unknown option.");
+                    continue;
+                }
+
+                if (choice == 0)
+                {
+                    return;
+                }
+
+                try
+                {
+                    menu[choice - 1].Execute();
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex.Message);
                 }
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-
-
         }
-        public void GetAllTechnologies()
+
+        private List<MenuOption> BuildMenu()
         {
-            try
+            return new List<MenuOption>
             {
-                List<BOTechnology> technologies = businessLayer.GetAllTechnologies();
-                foreach (BOTechnology technology in technologies)
+                new MenuOption("List all projects", GetAllProjects),
+                new MenuOption("List all technologies", GetAllTechnologies),
+                new MenuOption("List all delayed projects", GetAllDelayedProjects),
+                new MenuOption("Count employees on a project", GetEmployeeCountForProject),
+                new MenuOption("List employees on a project", GetAllEmployeesForProject),
+                new MenuOption("List active tasks of a project", GetAllActiveTasksForProject),
+                new MenuOption("List projects of an employee", GetAllProjectsForEmployee),
+                new MenuOption("Count projects of an employee", GetProjectCountForEmployee),
+                new MenuOption("List active projects managed by an employee", GetAllActiveProjectsManagedByEmployee),
+                new MenuOption("List tasks of an employee", GetAllTasksForEmployee),
+                new MenuOption("List delayed tasks of an employee", GetAllDelayedTasksForEmployee),
+                new MenuOption("List technologies of an employee", GetAllTechnologiesForEmployee),
+                new MenuOption("List tasks of an employee for a technology", GetAllTechnologyTasksForEmployee),
+                new MenuOption("List projects using a technology", GetAllTechnologyProjects),
+                new MenuOption("Add a project", AddProject),
+                new MenuOption("Add a technology", AddTechnology),
+                new MenuOption("Add an employee", AddEmployee),
+                new MenuOption("Assign an employee to a project", AssignEmployeeToProject),
+                new MenuOption("Create a task in a project", CreateTaskInProject),
+                new MenuOption("Assign a technology to a task", AssignTechnologyToTask),
+                new MenuOption("Replace the technologies of a task", UpdateTechnologiesForTask),
+                new MenuOption("Delete an employee", DeleteEmployeeFromSystem),
+                new MenuOption("Delete a technology", DeleteTechnology),
+                new MenuOption("Delete a task", DeleteTask),
+                new MenuOption("Delete a project", DeleteProject)
+            };
+        }
+
+        private void GetAllProjects()
+        {
+            PrintProjects(businessLayer.GetAllProjects());
+        }
+
+        private void GetAllTechnologies()
+        {
+            PrintTechnologies(businessLayer.GetAllTechnologies());
+        }
+
+        private void GetAllDelayedProjects()
+        {
+            PrintProjects(businessLayer.GetAllDelayedProjects());
+        }
+
+        private void GetEmployeeCountForProject()
+        {
+            int projectID = ReadInt("Project ID: ");
+            Console.WriteLine("Employee count: {0}", businessLayer.GetEmployeeCountForProject(projectID));
+        }
+
+        private void GetAllEmployeesForProject()
+        {
+            int projectID = ReadInt("Project ID: ");
+            foreach (BOEmployee employee in businessLayer.GetAllEmployeesForProjects(projectID))
+            {
+                Console.WriteLine("{0} {1} {2}", employee.EmployeeId, employee.FirstName, employee.LastName);
+            }
+        }
+
+        private void GetAllActiveTasksForProject()
+        {
+            int projectID = ReadInt("Project ID: ");
+            PrintTasks(businessLayer.GetAllActiveTasksForProject(projectID));
+        }
+
+        private void GetAllProjectsForEmployee()
+        {
+            int employeeID = ReadInt("Employee ID: ");
+            PrintProjects(businessLayer.GetAllProjectsForEmployees(employeeID));
+        }
+
+        private void GetProjectCountForEmployee()
+        {
+            int employeeID = ReadInt("Employee ID: ");
+            Console.WriteLine("Project count: {0}", businessLayer.GetProjectCountForEmployee(employeeID));
+        }
+
+        private void GetAllActiveProjectsManagedByEmployee()
+        {
+            int employeeID = ReadInt("Employee ID: ");
+            PrintProjects(businessLayer.GetAllActiveProjectsManagedByEmployee(employeeID));
+        }
+
+        private void GetAllTasksForEmployee()
+        {
+            int employeeID = ReadInt("Employee ID: ");
+            PrintTasks(businessLayer.GetAllTasksForEmployee(employeeID));
+        }
+
+        private void GetAllDelayedTasksForEmployee()
+        {
+            int employeeID = ReadInt("Employee ID: ");
+            PrintTasks(businessLayer.GetAllDelayedTasksForEmployee(employeeID));
+        }
+
+        private void GetAllTechnologiesForEmployee()
+        {
+            int employeeID = ReadInt("Employee ID: ");
+            PrintTechnologies(businessLayer.GetAllTechnologiesForEmployee(employeeID));
+        }
+
+        private void GetAllTechnologyTasksForEmployee()
+        {
+            int technologyID = ReadInt("Technology ID: ");
+            int employeeID = ReadInt("Employee ID: ");
+            PrintTasks(businessLayer.GetAllTechnologyTasksForEmployee(technologyID, employeeID));
+        }
+
+        private void GetAllTechnologyProjects()
+        {
+            int technologyID = ReadInt("Technology ID: ");
+            PrintProjects(businessLayer.GetAllTechnologyProjects(technologyID));
+        }
+
+        private void AddProject()
+        {
+            BOProject boProject = new BOProject
+            {
+                ProjectName = ReadText("Project name: "),
+                ClientId = ReadInt("Client ID: "),
+                DepartmentId = ReadInt("Department ID: "),
+                StatusId = ReadInt("Status ID (1=NotStarted, 2=Active, 3=Completed, 4=Delayed): "),
+                StartDate = DateTime.Now
+            };
+
+            businessLayer.AddProject(boProject);
+            Console.WriteLine("Project added.");
+        }
+
+        private void AddTechnology()
+        {
+            BOTechnology boTechnology = new BOTechnology
+            {
+                TechnologyName = ReadText("Technology name: ")
+            };
+
+            businessLayer.AddTechnology(boTechnology);
+            Console.WriteLine("Technology added.");
+        }
+
+        private void AddEmployee()
+        {
+            BOEmployee boEmployee = new BOEmployee
+            {
+                FirstName = ReadText("First name: "),
+                LastName = ReadText("Last name: "),
+                DepartmentId = ReadInt("Department ID: "),
+                DesignationId = ReadInt("Designation ID (1=DepartmentHead, 2=Manager, 3=Engineer): "),
+                AddressId = ReadInt("Address ID: "),
+                JoinDate = DateTime.Now
+            };
+
+            businessLayer.AddEmployee(boEmployee);
+            Console.WriteLine("Employee added.");
+        }
+
+        private void AssignEmployeeToProject()
+        {
+            int employeeID = ReadInt("Employee ID: ");
+            int projectID = ReadInt("Project ID: ");
+            businessLayer.AssignEmployeeToProject(employeeID, projectID);
+            Console.WriteLine("Employee assigned to project.");
+        }
+
+        private void CreateTaskInProject()
+        {
+            BOTask boTask = new BOTask
+            {
+                TaskTittle = ReadText("Task title: "),
+                StatusId = ReadInt("Status ID (1=NotStarted, 2=Active, 3=Completed, 4=Delayed): ")
+            };
+            int projectID = ReadInt("Project ID: ");
+
+            businessLayer.CreateTaskInProject(boTask, projectID);
+            Console.WriteLine("Task created.");
+        }
+
+        private void AssignTechnologyToTask()
+        {
+            int technologyID = ReadInt("Technology ID: ");
+            int taskID = ReadInt("Task ID: ");
+            businessLayer.AssignTechnologyToTask(technologyID, taskID);
+            Console.WriteLine("Technology assigned to task.");
+        }
+
+        private void UpdateTechnologiesForTask()
+        {
+            int taskID = ReadInt("Task ID: ");
+            List<int> technologyIDs = ReadIntList("Technology IDs (comma separated): ");
+            businessLayer.UpdateTechnologiesForTask(technologyIDs, taskID);
+            Console.WriteLine("Technologies updated.");
+        }
+
+        private void DeleteEmployeeFromSystem()
+        {
+            businessLayer.DeleteEmployeeFromSystem(ReadInt("Employee ID: "));
+            Console.WriteLine("Employee deleted.");
+        }
+
+        private void DeleteTechnology()
+        {
+            businessLayer.DeleteTechnology(ReadInt("Technology ID: "));
+            Console.WriteLine("Technology deleted.");
+        }
+
+        private void DeleteTask()
+        {
+            businessLayer.DeleteTask(ReadInt("Task ID: "));
+            Console.WriteLine("Task deleted.");
+        }
+
+        private void DeleteProject()
+        {
+            businessLayer.DeleteProject(ReadInt("Project ID: "));
+            Console.WriteLine("Project deleted.");
+        }
+
+        private static void PrintProjects(List<BOProject> projects)
+        {
+            foreach (BOProject project in projects)
+            {
+                Console.WriteLine("{0} {1}", project.ProjectId, project.ProjectName);
+            }
+        }
+
+        private static void PrintTasks(List<BOTask> tasks)
+        {
+            foreach (BOTask task in tasks)
+            {
+                Console.WriteLine("{0} {1}", task.TaskId, task.TaskTittle);
+            }
+        }
+
+        private static void PrintTechnologies(List<BOTechnology> technologies)
+        {
+            foreach (BOTechnology technology in technologies)
+            {
+                Console.WriteLine("{0} {1}", technology.TechnologyId, technology.TechnologyName);
+            }
+        }
+
+        private static string ReadText(string prompt)
+        {
+            Console.Write(prompt);
+            return Console.ReadLine();
+        }
+
+        private static int ReadInt(string prompt)
+        {
+            while (true)
+            {
+                int value;
+                if (int.TryParse(ReadText(prompt), NumberStyles.Integer, CultureInfo.CurrentCulture, out value))
                 {
-                    Console.WriteLine("Technology Name is : " + technology.TechnologyName);
+                    return value;
                 }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
 
+                Console.WriteLine("Please enter a whole number.");
+            }
         }
-        public void GetEmployeeCountForProject()
-        {
-            try
-            {
-                int projectID = 1;
-                int employeeCount = businessLayer.GetEmployeeCountForProject(projectID);
-                Console.WriteLine("Employee Count" + employeeCount);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
 
-        }
-        public void GetAllEmployeesForProject()
+        private static List<int> ReadIntList(string prompt)
         {
-            try
+            while (true)
             {
-                int projectID = 1;
-                List<BOEmployee> employees = businessLayer.GetAllEmployeesForProjects(projectID);
-                foreach (BOEmployee employee in employees)
+                string[] parts = (ReadText(prompt) ?? string.Empty)
+                    .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+
+                List<int> values = new List<int>();
+                bool isValid = parts.Length > 0;
+
+                foreach (string part in parts.Select(part => part.Trim()))
                 {
-                    Console.WriteLine("Employee Name is : " + employee.FirstName);
+                    int value;
+                    if (!int.TryParse(part, NumberStyles.Integer, CultureInfo.CurrentCulture, out value))
+                    {
+                        isValid = false;
+                        break;
+                    }
+
+                    values.Add(value);
                 }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
-        public void GetAllDelayedProjects()
-        {
-            try
-            {
-                List<BOProject> projects = businessLayer.GetAllDelayedProjects();
-                foreach (BOProject project in projects)
+
+                if (isValid)
                 {
-                    Console.WriteLine("Delayed Project Name is : " + project.ProjectName);
+                    return values;
                 }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
-        public void GetAllProjectsForEmployee()
-        {
-            try
-            {
-                int employeeID = 1;
-                List<BOProject> projects = businessLayer.GetAllProjectsForEmployees(employeeID);
-                foreach (BOProject project in projects)
-                {
-                    Console.WriteLine("Project Name is : " + project.ProjectName);
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
-        public void GetAllTasksForEmployee()
-        {
-            try
-            {
-                int employeeID = 1;
-                List<BOTask> tasks = businessLayer.GetAllTasksForEmployee(employeeID);
-                foreach (BOTask task in tasks)
-                {
-                    Console.WriteLine("Task Title is : " + task.TaskTittle);
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
 
-        }
-        public void GetAllTechnologyTasksForEmployee()
-        {
-            try
-            {
-                int technologyID = 1;
-                int employeeID = 1;
-                List<BOTask> tasks = businessLayer.GetAllTechnologyTasksForEmployee(technologyID, employeeID);
-                foreach (BOTask task in tasks)
-                {
-                    Console.WriteLine("Task Title is : " + task.TaskTittle);
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
-        public void GetAllTechnologyProjects()
-        {
-            try
-            {
-                int technologyID = 1;
-                List<BOProject> projects = businessLayer.GetAllTechnologyProjects(technologyID);
-                foreach (BOProject project in projects)
-                {
-                    Console.WriteLine("Project Name is : " + project.ProjectName);
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
-        public void GetAllActiveTasksForProject()
-        {
-            try
-            {
-                int projectID = 1;
-                List<BOTask> tasks = businessLayer.GetAllActiveTasksForProject(projectID);
-                foreach (BOTask task in tasks)
-                {
-                    Console.WriteLine("Active Task Title for this Project Is : " + task.TaskTittle);
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-
-        }
-        public void GetAllTechnologiesForEmployee()
-        {
-            try
-            {
-                int employeeID = 1;
-                List<BOTechnology> technologies = businessLayer.GetAllTechnologiesForEmployee(employeeID);
-                foreach (BOTechnology technology in technologies)
-                {
-                    Console.WriteLine("Technology Skills for this Employee is : " + technology.TechnologyName);
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
-        public void GetProjectCountForEmployee()
-        {
-            try
-            {
-                int employeeID = 1;
-                int projectCount = businessLayer.GetProjectCountForEmployee(employeeID);
-                Console.WriteLine("Project Count for Employee" + projectCount);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-
-        }
-        public void GetAllActiveProjectsManagedByEmployee()
-        {
-            try
-            {
-                int employeeID = 1;
-                List<BOProject> projects = businessLayer.GetAllActiveProjectsManagedByEmployee(employeeID);
-                foreach (BOProject project in projects)
-                {
-                    Console.WriteLine("Project Name is : " + project.ProjectName);
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
+                Console.WriteLine("Please enter a comma separated list of whole numbers.");
             }
         }
 
-        public void GetAllDelayedTasksForEmployee()
+        private sealed class MenuOption
         {
-            try
+            public MenuOption(string title, Action execute)
             {
-                int employeeID = 1;
-                List<BOTask> tasks = businessLayer.GetAllDelayedTasksForEmployee(employeeID);
-                foreach (BOTask task in tasks)
-                {
-                    Console.WriteLine("Delayed Task Title for this Employee is : " + task.TaskTittle);
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
+                Title = title;
+                Execute = execute;
             }
 
-        }
-        public void AddProject()
-        {
-            try
-            {
-                BOProject boProject = new BOProject();
-                boProject.ClientId = 1;
-                boProject.DepartmentId = 1;
-                boProject.StatusId = Convert.ToInt32(CMEnum.Status.Active);
-                boProject.ProjectName = ".Java";
-                boProject.StartDate = DateTime.Now;
+            public string Title { get; private set; }
 
-                businessLayer.AddProject(boProject);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
-        public void AddTechnology()
-        {
-            try
-            {
-                BOTechnology boTechnology = new BOTechnology();
-                boTechnology.TechnologyName = "C#";
-
-                businessLayer.AddTechnology(boTechnology);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
-        public void AddEmployee()
-        {
-            try
-            {
-                BOEmployee boEmployee = new BOEmployee();
-                boEmployee.DepartmentId = 1;
-                boEmployee.DesignationId = Convert.ToInt32(CMEnum.Designation.DepartmentHead);
-                boEmployee.AddressId = 3;
-                boEmployee.FirstName = "John";
-                boEmployee.LastName = "kipson";
-                businessLayer.AddEmployee(boEmployee);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
-
-        public void AssignEmployeeToProject()
-        {
-            try
-            {
-                int employeeID = 1;
-                int projectID = 1;
-
-                businessLayer.AssignEmployeeToProject(employeeID, projectID);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
-        public void CreateTaskInProject()
-        {
-            try
-            {
-                BOTask task = new BOTask();
-                task.TaskTittle = "ABC";
-                task.StatusId = Convert.ToInt32(CMEnum.Status.Active);
-                int projectID = 1;
-
-                businessLayer.CreateTaskInProject(task, projectID);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
-        public void AssignTechnologyToTask()
-        {
-            try
-            {
-                int technologyID = 1;
-                int taskID = 1;
-
-                businessLayer.AssignTechnologyToTask(technologyID, taskID);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
-
-        public void UpdateTechnologiesForTask()
-        {
-            try
-            {
-                List<int> technologyIDs = new List<int>() { 1, 2, 3 };
-                int taskID = 1;
-
-                businessLayer.UpdateTechnologiesForTask(technologyIDs, taskID);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
-        public void DeleteEmployeeFromSystem()
-        {
-            try
-            {
-                int employeeID = 1;
-                businessLayer.DeleteEmployeeFromSystem(employeeID);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
-        public void DeleteTechnology()
-        {
-            try
-            {
-                int technologyID = 1;
-                businessLayer.DeleteTechnology(technologyID);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
-        public void DeleteTask()
-        {
-            try
-            {
-                int taskID = 1;
-                businessLayer.DeleteTask(taskID);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
-        }
-        public void DeleteProject()
-        {
-            try
-            {
-                int projectID = 1;
-                businessLayer.DeleteProject(projectID);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.Message);
-            }
+            public Action Execute { get; private set; }
         }
     }
 }
